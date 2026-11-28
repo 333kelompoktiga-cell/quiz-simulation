@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ambilKuis, ambilSoalKuis } from '../services/kuis'
 import { SessionExpiredError } from '../services/auth'
 import StudentHeader from '../components/StudentHeader.vue'
+import ParagrafTeks from '../components/ParagrafTeks.vue'
 
 const props = defineProps({ id: { type: String, required: true } })
 const router = useRouter()
@@ -105,13 +106,13 @@ onMounted(async () => {
       <article v-else-if="soalAktif" class="rounded-md border border-wf-border-subtle bg-wf-card p-5 sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <p class="font-mono text-[14px] font-bold uppercase tracking-[0.1em] text-wf-secondary">Soal {{ nomorAktif + 1 }} dari {{ soal.length }}</p>
-          <div class="flex gap-2">
-            <span class="rounded-md border border-wf-brand-border px-2 py-1 text-sm text-wf-secondary">{{ kuis?.judul || 'Kuis' }}</span>
+          <div class="flex min-w-0 flex-wrap gap-2">
+            <span class="rounded-md border border-wf-brand-border px-2 py-1 text-sm text-wf-secondary wrap-break-word">{{ kuis?.judul || 'Kuis' }}</span>
             <span class="rounded-md border border-wf-brand-border px-2 py-1 text-sm text-wf-secondary">Tingkat: {{ soalAktif.difficulty || 'Mudah' }}</span>
           </div>
         </div>
 
-        <h2 class="mt-6 text-[18px] font-bold leading-6">{{ soalAktif.pertanyaan }}</h2>
+        <h2 class="mt-6 whitespace-pre-line hyphens-auto text-[18px] font-bold leading-6 wrap-break-word sm:text-justify">{{ soalAktif.pertanyaan }}</h2>
         <div v-if="soalAktif.gambarUrl" class="mt-4 rounded-xl border border-wf-border bg-white p-3 self-start">
           <img :src="soalAktif.gambarUrl" alt="Gambar Soal" class="max-h-72 max-w-full rounded-lg object-contain" />
         </div>
@@ -120,7 +121,7 @@ onMounted(async () => {
           <div v-for="(opsi, index) in soalAktif.opsi" :key="opsi.idOpsi || opsi.opsi" class="discussion-option" :class="`discussion-${statusOpsi(index)}`">
             <span class="discussion-radio">{{ statusOpsi(index) === 'benar' ? '✓' : statusOpsi(index) === 'salah' ? '×' : '○' }}</span>
             <span class="font-semibold">{{ String.fromCharCode(65 + index) }}</span>
-            <span class="flex-1">{{ formatOpsi(opsi.opsi) }}</span>
+            <span class="min-w-0 flex-1 wrap-break-word">{{ formatOpsi(opsi.opsi) }}</span>
             <strong v-if="statusOpsi(index) === 'benar'" class="text-sm">BENAR ✓</strong>
             <strong v-else-if="statusOpsi(index) === 'salah'" class="text-sm">JAWABAN ANDA ×</strong>
           </div>
@@ -131,7 +132,7 @@ onMounted(async () => {
         </p>
         <div v-else class="mt-5 rounded-md bg-[#f0e7f8] p-5">
           <p class="font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-wf-secondary">Pembahasan lengkap</p>
-          <p class="mt-2 leading-6">{{ soalAktif.pembahasan || soalAktif.ringkasan || 'Pembahasan untuk soal ini belum tersedia.' }}</p>
+          <ParagrafTeks :teks="soalAktif.pembahasan || soalAktif.ringkasan || 'Pembahasan untuk soal ini belum tersedia.'" class="mt-2 leading-6" />
         </div>
 
         <div class="mt-5 flex items-center justify-between gap-3">
@@ -152,7 +153,7 @@ onMounted(async () => {
 <style scoped>
 .discussion-option {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   border: 1px solid #e5e1ec;
   border-radius: 6px;

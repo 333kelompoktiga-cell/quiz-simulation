@@ -8,6 +8,7 @@ import {
 } from '../services/kuis'
 import { SessionExpiredError } from '../services/auth'
 import StudentHeader from '../components/StudentHeader.vue'
+import ParagrafTeks from '../components/ParagrafTeks.vue'
 
 const props = defineProps({ id: { type: String, required: true } })
 const router = useRouter()
@@ -33,6 +34,18 @@ const waktu = computed(() => {
 
 function statusSoal(index) {
   return hasil.value?.detailItems?.[index]?.meta?.isCorrect ? 'Tepat' : 'Belum tepat'
+}
+
+function statusOpsi(option) {
+  if (option.isCorrect) {
+    return {
+      tanda: '✓',
+      label: option.dipilih ? 'Jawaban Anda · jawaban benar' : 'Jawaban benar',
+      kelas: 'border-green-600 bg-green-50 text-green-800',
+    }
+  }
+  if (option.dipilih) return { tanda: '×', label: 'Jawaban Anda', kelas: 'border-red-600 bg-red-50 text-red-800' }
+  return { tanda: '○', label: '', kelas: 'border-wf-border-subtle text-wf-secondary' }
 }
 
 function ulangi() {
@@ -100,14 +113,14 @@ onMounted(async () => {
         </section>
         <section class="mt-4 rounded-md border border-wf-border-subtle bg-wf-card p-5">
           <p><strong>Skor fuzzy:</strong> {{ hasil.skorFuzzy }} ({{ hasil.kategoriFuzzy }})</p>
-          <p v-if="hasil.rekomendasi" class="mt-2 text-wf-secondary">{{ hasil.rekomendasi }}</p>
+          <ParagrafTeks v-if="hasil.rekomendasi" :teks="hasil.rekomendasi" class="mt-2 leading-6 text-wf-secondary" />
         </section>
 
         <section class="mt-5 rounded-md border border-wf-border-subtle bg-wf-card p-5">
           <h2 class="font-mono text-[13px] uppercase tracking-[0.12em] text-wf-secondary">Hasil tiap soal</h2>
           <div class="mt-4 flex flex-col gap-3">
-            <div v-for="(item, index) in hasil.detailItems" :key="item.soalId || index" class="flex items-center justify-between rounded-md border border-wf-border-subtle px-4 py-3">
-              <span class="text-[16px]"><b :class="statusSoal(index) === 'Tepat' ? 'text-wf-ok' : 'text-wf-no'">{{ statusSoal(index) === 'Tepat' ? '✓' : '×' }}</b><span class="ml-3">{{ index + 1 }}. {{ item.linguisticLevel }} · {{ item.crispScore }}</span></span>
+            <div v-for="(item, index) in hasil.detailItems" :key="item.soalId || index" class="flex items-center justify-between gap-3 rounded-md border border-wf-border-subtle px-4 py-3">
+              <span class="min-w-0 text-[16px] wrap-break-word"><b :class="statusSoal(index) === 'Tepat' ? 'text-wf-ok' : 'text-wf-no'">{{ statusSoal(index) === 'Tepat' ? '✓' : '×' }}</b><span class="ml-3">{{ index + 1 }}. {{ item.linguisticLevel }} · {{ item.crispScore }}</span></span>
               <strong class="text-sm" :class="statusSoal(index) === 'Tepat' ? 'text-wf-ok' : 'text-wf-no-text'">{{ statusSoal(index) }}</strong>
             </div>
           </div>
@@ -130,20 +143,29 @@ onMounted(async () => {
         </div>
         <p v-if="errorPembahasan" role="alert" class="mt-3 text-sm text-red-700">{{ errorPembahasan }}</p>
         <section v-if="tampilPembahasan" class="mt-4 flex flex-col gap-4">
-          <article v-for="item in pembahasan" :key="item.idSoal" class="rounded-md border border-wf-border-subtle bg-wf-card p-5">
-            <h2 class="font-semibold">{{ item.nomorSoal }}. {{ item.pertanyaan }}</h2>
+          <article v-for="item in pembahasan" :key="item.idSoal" class="min-w-0 rounded-md border border-wf-border-subtle bg-wf-card p-5">
+            <div class="flex items-center justify-between gap-3">
+              <p class="font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-wf-secondary">Soal {{ item.nomorSoal }}</p>
+              <strong class="text-sm" :class="item.benar ? 'text-wf-ok' : 'text-wf-no-text'">{{ item.benar ? 'Tepat' : 'Belum tepat' }}</strong>
+            </div>
+            <h2 class="mt-2 whitespace-pre-line hyphens-auto font-semibold leading-6 wrap-break-word sm:text-justify">{{ item.pertanyaan }}</h2>
             <div v-if="item.gambarUrl" class="mt-3 rounded-lg border border-wf-border bg-white p-2 inline-block">
               <img :src="item.gambarUrl" alt="Gambar Soal" class="max-h-48 max-w-full rounded object-contain" />
             </div>
-            <ul class="mt-3 flex flex-col gap-2">
-              <li v-for="option in item.opsi" :key="option.idOpsi" :class="option.isCorrect ? 'font-semibold text-green-700' : option.dipilih ? 'text-red-700' : 'text-wf-secondary'">
-                {{ option.isCorrect ? '✓ ' : option.dipilih ? '× ' : '' }}{{ option.opsi }}
-                <span v-if="option.dipilih">(jawaban Anda)</span>
-                <span v-if="option.isCorrect">(jawaban benar)</span>
+            <ul class="mt-4 flex flex-col gap-2">
+              <li v-for="option in item.opsi" :key="option.idOpsi" class="flex items-start gap-3 rounded-md border px-3 py-2.5" :class="statusOpsi(option).kelas">
+                <span class="w-4 shrink-0 text-center font-bold leading-6" aria-hidden="true">{{ statusOpsi(option).tanda }}</span>
+                <div class="min-w-0 flex-1 leading-6">
+                  <p class="wrap-break-word">{{ option.opsi }}</p>
+                  <p v-if="statusOpsi(option).label" class="text-xs font-semibold uppercase tracking-[0.06em]">{{ statusOpsi(option).label }}</p>
+                </div>
               </li>
             </ul>
-            <p v-if="item.pembahasan" class="mt-4">{{ item.pembahasan }}</p>
-            <p v-if="item.ringkasan" class="mt-2 text-sm text-wf-secondary">{{ item.ringkasan }}</p>
+            <div v-if="item.pembahasan || item.ringkasan" class="mt-4 rounded-md bg-[#f0e7f8] p-4 sm:p-5">
+              <p class="font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-wf-secondary">Pembahasan</p>
+              <ParagrafTeks v-if="item.pembahasan" :teks="item.pembahasan" class="mt-2 leading-6" />
+              <ParagrafTeks v-if="item.ringkasan" :teks="item.ringkasan" class="mt-3 text-sm leading-6 text-wf-secondary" />
+            </div>
           </article>
         </section>
         <div class="mt-3 flex flex-wrap justify-between gap-3">
