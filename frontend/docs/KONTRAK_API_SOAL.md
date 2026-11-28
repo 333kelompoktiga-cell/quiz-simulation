@@ -117,3 +117,37 @@ Tab "Dokumen" sudah bisa memilih berkas PDF/DOC/DOCX (maksimal 10 MB), tapi tomb
 masih nonaktif. Usulan: `POST /api/kuis/:idKuis/soal/dokumen` (multipart, field `berkas`),
 yang mengembalikan hasil ekstraksi dengan bentuk yang sama seperti `GET` di atas. Hasil itu
 lalu dibuka di editor supaya guru bisa memeriksanya sebelum menyimpan dengan `PUT`.
+
+## 6. Batas karakter isian
+
+> **Status (28 Nov 2026):** frontend sudah menegakkan batas ini (editor soal, Edit Kuis,
+> Tambah/Edit Bab). Backend **belum**, jadi batasnya masih bisa dilewati lewat impor PDF
+> atau panggilan API langsung.
+
+Sumber angka di frontend: `frontend/src/services/batasTeks.js`. Kalau salah satu angka
+diubah, ubah di kedua sisi supaya pesannya sama. Panjang dihitung setelah `trim()`, sama
+seperti nilai yang disimpan.
+
+| Kolom | Tabel / field | Maks karakter |
+|---|---|---|
+| Nama kuis | `Kuis.judul` | 100 |
+| Deskripsi kuis | `Kuis.deskripsi` | 500 |
+| Judul bab | `Bab.namaBab` | 100 |
+| Ringkasan bab | `Bab.deskripsi` | 500 |
+| Pertanyaan (termasuk stimulus) | `Soal.pertanyaan` | 1000 |
+| Opsi jawaban (per opsi) | `OpsiJawaban.opsi` | 200 |
+| Pembahasan | `Soal.pembahasan` | 2000 |
+
+Yang perlu ditambahkan:
+
+1. `SoalController` (validasi body soal): cek `pertanyaan`, setiap `opsi[].opsi`, dan `pembahasan`.
+2. `SoalImportController` (impor PDF): soal yang melewati batas sebaiknya dilaporkan per
+   nomor soal, seperti soal yang gagal diekstrak, bukan dipotong diam-diam.
+3. `KuisController` (`judul`, `deskripsi`) dan `BabController` (`namaBab`, `deskripsi`).
+
+Kalau melewati batas, balas `400`, misalnya
+`{ "status": "error", "message": "pertanyaan terlalu panjang (1.240 karakter, maksimal 1.000)" }`.
+Frontend menampilkan `message` itu apa adanya di pop-up error.
+
+Data lama yang sudah melebihi batas tidak perlu diubah; batasnya baru berlaku saat data itu
+disimpan ulang.

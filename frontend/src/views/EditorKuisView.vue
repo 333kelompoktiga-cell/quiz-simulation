@@ -25,6 +25,8 @@ import downloadIcon from '../assets/icons/arrow-down-to-line.svg'
 import trashIcon from '../assets/icons/trash-2.svg'
 import radioCheckedIcon from '../assets/icons/radio-checked.svg'
 import PopupPesan from '../components/PopupPesan.vue'
+import HitungKarakter from '../components/HitungKarakter.vue'
+import { BATAS_KARAKTER, cekPanjang, panjangTeks } from '../services/batasTeks'
 
 // Satu halaman untuk dua keperluan:
 // - /kuis/tambah      → membuat kuis baru beserta soalnya
@@ -154,9 +156,29 @@ function masalahSoal(s) {
   return null
 }
 
+// Dipisah dari masalahSoal: hapusSoalAktif tetap menyimpan soal lama yang
+// sudah terlanjur panjang, batas ini hanya ditegakkan saat Tambah/Simpan.
+function masalahPanjang(s) {
+  const iOpsi = (s.opsi || []).findIndex((o) => panjangTeks(o) > BATAS_KARAKTER.opsi)
+  return (
+    cekPanjang(s.pertanyaan, BATAS_KARAKTER.pertanyaan, 'pertanyaan') ||
+    (iOpsi === -1 ? null : cekPanjang(s.opsi[iOpsi], BATAS_KARAKTER.opsi, `opsi ${hurufOpsi(iOpsi)}`)) ||
+    cekPanjang(s.pembahasan, BATAS_KARAKTER.pembahasan, 'pembahasan')
+  )
+}
+
+function masalahSimpan(s) {
+  return masalahSoal(s) || masalahPanjang(s)
+}
+
 function validasiInfoKuis() {
   if (!info.value.judul.trim()) {
     errorMsg.value = 'Nama kuis wajib diisi.'
+    return false
+  }
+  const judulPanjang = cekPanjang(info.value.judul, BATAS_KARAKTER.judul, 'Nama kuis')
+  if (judulPanjang) {
+    errorMsg.value = `${judulPanjang}.`
     return false
   }
   if (!info.value.idBab) {
@@ -184,12 +206,12 @@ function buatPayloadKuis(jumlahSoalValid) {
   }
 }
 
-const jumlahLengkap = computed(() => daftarSoal.value.filter((s) => !masalahSoal(s)).length)
+const jumlahLengkap = computed(() => daftarSoal.value.filter((s) => !masalahSimpan(s)).length)
 
 function kelasNomor(i) {
   if (i === indeksAktif.value) return 'bg-wf-brand-soft border-2 border-wf-brand text-wf-brand'
-  if (sudahCobaSimpan.value && masalahSoal(daftarSoal.value[i])) return 'bg-red-50 border border-wf-no text-wf-no'
-  if (!masalahSoal(daftarSoal.value[i])) return 'bg-wf-card border border-wf-brand-border text-wf-secondary'
+  if (sudahCobaSimpan.value && masalahSimpan(daftarSoal.value[i])) return 'bg-red-50 border border-wf-no text-wf-no'
+  if (!masalahSimpan(daftarSoal.value[i])) return 'bg-wf-card border border-wf-brand-border text-wf-secondary'
   return 'bg-wf-card border border-wf-border text-wf-secondary'
 }
 
@@ -213,10 +235,10 @@ async function tambahSoal() {
       ? daftarSoal.value.slice(0, -1)
       : daftarSoal.value
 
-  const indeksSalah = daftarDicek.findIndex((s) => masalahSoal(s))
+  const indeksSalah = daftarDicek.findIndex((s) => masalahSimpan(s))
   if (indeksSalah !== -1) {
     indeksAktif.value = indeksSalah
-    errorMsg.value = `Soal ${indeksSalah + 1}: ${masalahSoal(daftarDicek[indeksSalah])}. Lengkapi soal sebelum menambah soal baru.`
+    errorMsg.value = `Soal ${indeksSalah + 1}: ${masalahSimpan(daftarDicek[indeksSalah])}. Perbaiki soal sebelum menambah soal baru.`
     return
   }
 
@@ -391,10 +413,10 @@ async function simpan() {
     daftarSoal.value.length > 1 && isSoalKosong(daftarSoal.value[daftarSoal.value.length - 1])
   const dataSoal = abaikanAkhirKosong ? daftarSoal.value.slice(0, -1) : daftarSoal.value
 
-  const indeksSalah = dataSoal.findIndex((s) => masalahSoal(s))
+  const indeksSalah = dataSoal.findIndex((s) => masalahSimpan(s))
   if (indeksSalah !== -1) {
     indeksAktif.value = indeksSalah
-    errorMsg.value = `Soal ${indeksSalah + 1}: ${masalahSoal(dataSoal[indeksSalah])}.`
+    errorMsg.value = `Soal ${indeksSalah + 1}: ${masalahSimpan(dataSoal[indeksSalah])}.`
     return
   }
 
@@ -513,6 +535,11 @@ async function simpanDokumen() {
 
   if (!info.value.judul.trim()) {
     errorMsg.value = 'Nama kuis wajib diisi.'
+    return
+  }
+  const judulPanjang = cekPanjang(info.value.judul, BATAS_KARAKTER.judul, 'Nama kuis')
+  if (judulPanjang) {
+    errorMsg.value = `${judulPanjang}.`
     return
   }
   if (!info.value.idBab) {
@@ -682,6 +709,7 @@ async function simpanDokumen() {
                   placeholder="masukkan nama kuis"
                   class="bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 placeholder:text-wf-muted focus:outline-none focus:ring-2 focus:ring-wf-brand"
                 />
+                <HitungKarakter :teks="info.judul" :batas="BATAS_KARAKTER.judul" :selalu-tampil="false" />
               </div>
               <label class="flex flex-col gap-2 w-full sm:w-[260px]">
                 <span class="font-mono font-bold text-[16px] lg:text-[18px] leading-5 tracking-[1px] text-wf-muted">BAB</span>
@@ -741,6 +769,7 @@ async function simpanDokumen() {
                 placeholder="Tulis pertanyaan di sini."
                 class="w-full field-sizing-content min-h-32 resize-y bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 teks-rata focus:outline-none focus:ring-2 focus:ring-wf-brand"
               ></textarea>
+              <HitungKarakter :teks="soal.pertanyaan" :batas="BATAS_KARAKTER.pertanyaan" />
 
               <!-- Unggah Gambar Soal (Opsional) -->
               <div class="flex flex-col gap-2 mt-1">
@@ -926,6 +955,7 @@ async function simpanDokumen() {
                     :placeholder="`Isi opsi ${hurufOpsi(i)}`"
                     class="block w-full field-sizing-content min-h-12 resize-none bg-wf-card border border-wf-border rounded-md px-4 py-3 text-[17px] leading-6 teks-rata focus:outline-none focus:ring-2 focus:ring-wf-brand"
                   ></textarea>
+                  <HitungKarakter :teks="soal.opsi[i]" :batas="BATAS_KARAKTER.opsi" :selalu-tampil="false" class="mt-1" />
                 </div>
                 <button
                   type="button"
@@ -947,6 +977,7 @@ async function simpanDokumen() {
                 placeholder="Jelaskan mengapa jawaban tersebut benar."
                 class="w-full field-sizing-content min-h-32 resize-y bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 teks-rata focus:outline-none focus:ring-2 focus:ring-wf-brand"
               ></textarea>
+              <HitungKarakter :teks="soal.pembahasan" :batas="BATAS_KARAKTER.pembahasan" />
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
@@ -1095,6 +1126,7 @@ async function simpanDokumen() {
               placeholder="mis. Huruf Kapital"
               class="border border-wf-border rounded-md p-4 text-[17px] leading-6 placeholder:text-wf-muted focus:outline-none focus:ring-2 focus:ring-wf-brand"
             />
+            <HitungKarakter :teks="info.judul" :batas="BATAS_KARAKTER.judul" :selalu-tampil="false" />
           </label>
           <label class="flex flex-col gap-2 w-full sm:w-[260px]">
             <span class="font-mono text-[15px] leading-5 tracking-[1px] text-wf-secondary">BAB</span>

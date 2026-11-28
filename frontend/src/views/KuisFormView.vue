@@ -5,6 +5,8 @@ import AdminHeader from '../components/AdminHeader.vue'
 import TombolKembali from '../components/TombolKembali.vue'
 import KuisBukanMilik from '../components/KuisBukanMilik.vue'
 import PopupPesan from '../components/PopupPesan.vue'
+import HitungKarakter from '../components/HitungKarakter.vue'
+import { BATAS_KARAKTER, cekPanjang } from '../services/batasTeks'
 import { setNotice, SessionExpiredError } from '../services/auth'
 import { ambilDaftarBab, ambilKuis, ubahKuis } from '../services/kuis'
 
@@ -60,6 +62,13 @@ async function simpan() {
   const f = form.value
   if (!f.judul.trim()) {
     errorMsg.value = 'Nama kuis wajib diisi.'
+    return
+  }
+  const terlaluPanjang =
+    cekPanjang(f.judul, BATAS_KARAKTER.judul, 'Nama kuis') ||
+    cekPanjang(f.deskripsi, BATAS_KARAKTER.deskripsi, 'Deskripsi')
+  if (terlaluPanjang) {
+    errorMsg.value = `${terlaluPanjang}.`
     return
   }
 
@@ -127,6 +136,7 @@ async function simpan() {
               placeholder="masukkan nama kuis"
               class="bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 placeholder:text-wf-muted focus:outline-none focus:ring-2 focus:ring-wf-brand"
             />
+            <HitungKarakter :teks="form.judul" :batas="BATAS_KARAKTER.judul" :selalu-tampil="false" />
           </label>
           <label class="flex flex-col gap-2 w-full sm:w-[260px]">
             <span class="font-mono font-bold text-[16px] lg:text-[18px] leading-5 tracking-[1px] text-wf-muted">BAB</span>
@@ -148,6 +158,7 @@ async function simpan() {
             placeholder="Tulis deskripsi kuis."
             class="bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 teks-rata placeholder:text-wf-muted focus:outline-none focus:ring-2 focus:ring-wf-brand"
           ></textarea>
+          <HitungKarakter :teks="form.deskripsi" :batas="BATAS_KARAKTER.deskripsi" />
         </label>
 
         <div class="flex flex-wrap gap-4">

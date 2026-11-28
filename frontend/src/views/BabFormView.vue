@@ -4,6 +4,8 @@ import { useRouter } from 'vue-router'
 import AdminHeader from '../components/AdminHeader.vue'
 import TombolKembali from '../components/TombolKembali.vue'
 import PopupPesan from '../components/PopupPesan.vue'
+import HitungKarakter from '../components/HitungKarakter.vue'
+import { BATAS_KARAKTER, cekPanjang } from '../services/batasTeks'
 import { setNotice, SessionExpiredError } from '../services/auth'
 import { ambilBab, buatBab, ubahBab } from '../services/bab'
 import pencilIcon from '../assets/icons/pencil.svg'
@@ -52,6 +54,13 @@ async function simpan() {
 
   if (!f.namaBab.trim()) {
     errorMsg.value = 'Judul bab wajib diisi.'
+    return
+  }
+  const terlaluPanjang =
+    cekPanjang(f.namaBab, BATAS_KARAKTER.judul, 'Judul bab') ||
+    cekPanjang(f.deskripsi, BATAS_KARAKTER.deskripsi, 'Ringkasan bab')
+  if (terlaluPanjang) {
+    errorMsg.value = `${terlaluPanjang}.`
     return
   }
 
@@ -136,6 +145,7 @@ async function simpan() {
               placeholder="mis. Ejaan"
               class="bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 placeholder:text-wf-muted focus:outline-none focus:ring-2 focus:ring-wf-brand"
             />
+            <HitungKarakter :teks="form.namaBab" :batas="BATAS_KARAKTER.judul" :selalu-tampil="false" />
           </label>
           <label class="flex flex-col gap-2 w-full sm:w-[360px]">
             <span class="font-mono text-[15px] leading-5 tracking-[1px] text-wf-secondary">NOMOR BAB <span class="text-red-500">*</span></span>
@@ -159,6 +169,7 @@ async function simpan() {
             placeholder="Bab ini membahas ..."
             class="bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 teks-rata placeholder:text-wf-muted focus:outline-none focus:ring-2 focus:ring-wf-brand"
           ></textarea>
+          <HitungKarakter :teks="form.deskripsi" :batas="BATAS_KARAKTER.deskripsi" />
         </label>
 
         <div class="flex justify-end gap-4">
