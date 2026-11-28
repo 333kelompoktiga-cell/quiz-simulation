@@ -626,7 +626,7 @@ async function simpanDokumen() {
       <!-- Judul halaman -->
       <div class="flex flex-col gap-2">
         <TombolKembali :to="tautanKembali" class="mb-2" />
-        <p class="font-mono text-[18px] leading-7 tracking-[1px] text-wf-text">
+        <p class="font-mono text-[18px] leading-7 tracking-[1px] text-wf-text teks-rata">
           <RouterLink to="/bab" class="hover:underline">Bab</RouterLink>
           <template v-if="namaBabAsal">
             / <RouterLink :to="tautanKembali" class="hover:underline uppercase">{{ namaBabAsal }}</RouterLink>
@@ -697,7 +697,7 @@ async function simpanDokumen() {
         <!-- Baris judul -->
         <div class="flex flex-wrap items-end gap-4">
           <div class="flex-1 min-w-[260px] flex flex-col gap-1">
-            <p class="text-[15px] leading-5 font-semibold tracking-[1px] uppercase min-h-7">
+            <p class="text-[15px] leading-5 font-semibold tracking-[1px] uppercase min-h-7 teks-rata">
               {{ namaBabAktif }}
             </p>
             <div class="flex flex-wrap gap-4">
@@ -901,24 +901,25 @@ async function simpanDokumen() {
               </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
+            <!-- HP: nomor soal di baris sendiri, dua tombol sama lebar di bawahnya.
+                 Tablet ke atas: satu baris, ukuran tombol setara "+ Tambah opsi". -->
+            <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-3">
+              <p class="col-span-2 sm:order-2 sm:flex-1 sm:min-w-0 whitespace-nowrap text-center text-[15px] sm:text-[16px] leading-6 text-wf-secondary">
+                Soal {{ indeksAktif + 1 }} dari {{ daftarSoal.length }}
+              </p>
               <button
                 type="button"
                 @click="pindahKe(indeksAktif - 1)"
                 :disabled="indeksAktif === 0"
-                class="shrink-0 whitespace-nowrap rounded-xl border px-3 sm:px-4 lg:px-5 py-2.5 sm:py-3 text-[14px] sm:text-[16px] lg:text-[19px] leading-[26px] font-semibold tracking-[0.2px] disabled:bg-wf-muted-surface disabled:border-wf-border-subtle disabled:text-wf-muted bg-wf-card border-wf-brand-border text-wf-brand"
+                class="sm:order-1 whitespace-nowrap rounded-xl border px-3 sm:px-5 py-2.5 text-[14px] sm:text-[16px] leading-6 font-semibold tracking-[0.2px] disabled:bg-wf-muted-surface disabled:border-wf-border-subtle disabled:text-wf-muted bg-wf-card border-wf-brand-border text-wf-brand"
               >
                 SEBELUMNYA
               </button>
-              <p class="flex-1 min-w-0 whitespace-nowrap text-center text-[14px] sm:text-[16px] lg:text-[19px] leading-[26px] text-wf-secondary">
-                <span class="sm:hidden">{{ indeksAktif + 1 }}/{{ daftarSoal.length }}</span>
-                <span class="hidden sm:inline">Soal {{ indeksAktif + 1 }} dari {{ daftarSoal.length }}</span>
-              </p>
               <button
                 type="button"
                 @click="selanjutnya"
                 :disabled="menyimpan || menyimpanSoal"
-                class="shrink-0 whitespace-nowrap rounded-xl bg-wf-brand hover:brightness-90 px-3 sm:px-4 lg:px-5 py-2.5 sm:py-3 text-[14px] sm:text-[16px] lg:text-[19px] leading-[26px] font-semibold tracking-[0.2px] text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wf-brand focus-visible:ring-offset-2 disabled:opacity-60"
+                class="sm:order-3 whitespace-nowrap rounded-xl border border-wf-brand bg-wf-brand hover:brightness-90 px-3 sm:px-5 py-2.5 text-[14px] sm:text-[16px] leading-6 font-semibold tracking-[0.2px] text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wf-brand focus-visible:ring-offset-2 disabled:opacity-60"
               >
                 {{
                   indeksAktif === daftarSoal.length - 1
@@ -931,14 +932,16 @@ async function simpanDokumen() {
             </div>
 
             <div class="flex items-center gap-3 font-semibold">
-              <p class="flex-1 text-[15px] leading-5 tracking-[1px] text-wf-muted">OPSI JAWABAN</p>
+              <p class="flex-1 whitespace-nowrap text-[15px] leading-5 tracking-[1px] text-wf-muted">OPSI JAWABAN</p>
               <button
                 type="button"
                 @click="tambahOpsi"
                 :disabled="soal.opsi.length >= MAKS_OPSI"
+                aria-label="Tambah opsi"
                 class="tombol-aksi"
               >
-                + Tambah opsi
+                <span class="sm:hidden">+ Opsi</span>
+                <span class="hidden sm:inline">+ Tambah opsi</span>
               </button>
             </div>
 

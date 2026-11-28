@@ -203,12 +203,12 @@ async function simpanPassword(manual = false) {
     <main class="px-4 sm:px-10 lg:px-20 py-10 flex flex-col gap-6">
       <div class="flex flex-col gap-2">
         <TombolKembali to="/bab" class="mb-2" />
-        <p class="font-mono text-[18px] leading-7 tracking-[1px] text-wf-text uppercase">
+        <p class="font-mono text-[18px] leading-7 tracking-[1px] text-wf-text uppercase teks-rata">
           <RouterLink to="/bab" class="hover:underline normal-case">Bab</RouterLink>
           <template v-if="bab"> / {{ bab.namaBab }}</template> / KELOLA KUIS
         </p>
         <h1 class="text-[28px] leading-9 font-semibold">Kelola Kuis</h1>
-        <p class="text-[17px] lg:text-[19px] leading-[26px] text-wf-secondary">
+        <p class="text-[17px] lg:text-[19px] leading-[26px] text-wf-secondary teks-rata">
           Tambah, ubah, dan hapus kuis beserta soalnya<template v-if="bab"> di bab {{ bab.namaBab }}</template>.
         </p>
       </div>
@@ -291,7 +291,7 @@ async function simpanPassword(manual = false) {
             class="bg-wf-card border border-wf-border-subtle rounded-md px-6 py-5 flex flex-wrap items-center gap-x-6 gap-y-3"
           >
             <div class="flex-1 min-w-[240px] flex flex-col gap-2">
-              <h3 class="text-[19px] leading-[26px] font-semibold">{{ kuis.judul }}</h3>
+              <h3 class="text-[19px] leading-[26px] font-semibold teks-rata">{{ kuis.judul }}</h3>
               <p class="font-mono text-[14px] lg:text-[15px] leading-5 tracking-[1px] text-wf-muted">
                 {{ keteranganKuis(kuis) }}
                 <span v-if="kuis.bisaDikelola"> &middot; {{ kuis.aksesKelola === 'semua' ? 'Dikelola semua dosen' : kuis.aksesKelola === 'tertentu' ? 'Dikelola dosen tertentu' : 'Pribadi' }}</span>

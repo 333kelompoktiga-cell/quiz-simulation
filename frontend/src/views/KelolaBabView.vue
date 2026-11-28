@@ -226,7 +226,7 @@ async function handleHapus(bab) {
           class="group relative bg-wf-card border border-wf-border-subtle rounded-md px-6 py-5 flex flex-wrap items-center gap-x-6 gap-y-3 transition hover:border-wf-brand-border hover:shadow-sm"
         >
           <div class="flex-1 min-w-[240px] flex flex-col gap-2">
-            <h3 class="text-[19px] leading-[26px] font-semibold">
+            <h3 class="text-[19px] leading-[26px] font-semibold teks-rata">
               <!-- after:inset-0 merentangkan tautan ini ke seluruh kartu, jadi kartu di mana pun bisa diklik -->
               <RouterLink
                 :to="`/bab/${bab.idBab}/kuis`"

@@ -100,7 +100,7 @@ async function simpan() {
     <main class="px-4 sm:px-10 lg:px-20 pt-10 pb-14 flex flex-col gap-6">
       <div class="flex flex-col gap-2">
         <TombolKembali :to="tautanKembali" class="mb-2" />
-        <p class="font-mono text-[18px] leading-7 tracking-[1px] text-wf-text">
+        <p class="font-mono text-[18px] leading-7 tracking-[1px] text-wf-text teks-rata">
           <RouterLink to="/bab" class="hover:underline">Bab</RouterLink>
           <template v-if="namaBabAsal">
             / <RouterLink :to="tautanKembali" class="hover:underline uppercase">{{ namaBabAsal }}</RouterLink>
@@ -125,7 +125,7 @@ async function simpan() {
         novalidate
         class="bg-wf-card border border-wf-border-subtle rounded-xl p-5 lg:p-7 flex flex-col gap-6"
       >
-        <p class="text-[15px] leading-5 font-semibold tracking-[1px] uppercase min-h-5">{{ namaBab }}</p>
+        <p class="text-[15px] leading-5 font-semibold tracking-[1px] uppercase min-h-5 teks-rata">{{ namaBab }}</p>
 
         <div class="flex flex-wrap gap-4">
           <label class="flex flex-col gap-2 w-full sm:w-[360px]">

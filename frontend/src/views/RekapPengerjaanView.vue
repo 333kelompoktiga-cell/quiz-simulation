@@ -118,13 +118,13 @@ onMounted(async () => {
               <tbody>
                 <tr v-for="s in soalTampil" :key="s.idSoal ?? s.nomor" class="border-b border-wf-border-subtle last:border-b-0 text-[17px]">
                   <td class="py-3 pr-4 font-semibold">{{ s.nomor }}</td>
-                  <td class="py-3 pr-4 leading-6">{{ s.pertanyaan || '-' }}</td>
+                  <td class="py-3 pr-4 leading-6 teks-rata">{{ s.pertanyaan || '-' }}</td>
                   <td class="py-3 pr-4 font-semibold" :class="s.isCorrect ? 'text-wf-ok-text' : 'text-wf-no-text'">
                     {{ s.isCorrect ? 'Benar' : 'Salah' }}
                   </td>
                   <td class="py-3 pr-4 text-wf-secondary">{{ formatDurasi(s.responseTime) }}</td>
                   <td class="py-3 pr-4 text-wf-secondary">{{ s.difficulty || '-' }}</td>
-                  <td class="py-3 font-semibold">{{ skorSoal(s) }}</td>
+                  <td class="py-3 font-semibold whitespace-nowrap">{{ skorSoal(s) }}</td>
                 </tr>
               </tbody>
             </table>
