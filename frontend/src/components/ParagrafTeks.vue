@@ -2,8 +2,7 @@
 // Teks bebas dari editor soal atau impor PDF (pembahasan, ringkasan,
 // rekomendasi) bisa panjang dan memuat baris baru. Tiap baris jadi paragraf
 // sendiri yang rata kanan-kiri, dan kata panjang tanpa spasi dipatahkan
-// supaya tidak meluber keluar card. Di layar HP tetap rata kiri: kolomnya
-// terlalu sempit, justify malah membuat celah lebar antar-kata.
+// supaya tidak meluber keluar card.
 import { computed } from 'vue'
 
 const props = defineProps({

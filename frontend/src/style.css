@@ -49,11 +49,11 @@
   @apply tombol-aksi border-wf-no-border text-wf-no hover:bg-red-50;
 }
 
-/* Teks panjang (deskripsi, pertanyaan, opsi, pembahasan) rata kanan-kiri,
-   termasuk di dalam textarea. Di HP tetap rata kiri: kolomnya terlalu sempit,
-   justify malah membuat celah lebar antar-kata. */
+/* Teks panjang (deskripsi, pertanyaan, opsi, pembahasan) rata kanan-kiri di
+   semua ukuran layar, termasuk di dalam textarea. hyphens-auto memenggal kata
+   supaya celah antar-kata di kolom sempit (HP) tidak terlalu lebar. */
 @utility teks-rata {
-  @apply hyphens-auto wrap-break-word sm:text-justify;
+  @apply hyphens-auto wrap-break-word text-justify;
 }
 
 /* Tombol navigasi kembali untuk halaman mahasiswa agar mudah ditemukan. */
