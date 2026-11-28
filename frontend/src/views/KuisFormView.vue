@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import AdminHeader from '../components/AdminHeader.vue'
 import TombolKembali from '../components/TombolKembali.vue'
 import KuisBukanMilik from '../components/KuisBukanMilik.vue'
+import PopupPesan from '../components/PopupPesan.vue'
 import { setNotice, SessionExpiredError } from '../services/auth'
 import { ambilDaftarBab, ambilKuis, ubahKuis } from '../services/kuis'
 
@@ -149,10 +150,6 @@ async function simpan() {
           ></textarea>
         </label>
 
-        <p v-if="errorMsg" role="alert" class="rounded-md bg-red-50 border border-wf-no-border px-4 py-3 text-[15px] text-wf-no-text">
-          {{ errorMsg }}
-        </p>
-
         <div class="flex flex-wrap gap-4">
           <RouterLink
             :to="tautanKembali"
@@ -170,5 +167,7 @@ async function simpan() {
         </div>
       </form>
     </main>
+
+    <PopupPesan v-if="errorMsg && !gagalMuat" :pesan="errorMsg" @tutup="errorMsg = ''" />
   </div>
 </template>

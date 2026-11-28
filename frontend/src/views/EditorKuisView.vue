@@ -24,6 +24,7 @@ import fileUpIcon from '../assets/icons/file-up.svg'
 import downloadIcon from '../assets/icons/arrow-down-to-line.svg'
 import trashIcon from '../assets/icons/trash-2.svg'
 import radioCheckedIcon from '../assets/icons/radio-checked.svg'
+import PopupPesan from '../components/PopupPesan.vue'
 
 // Satu halaman untuk dua keperluan:
 // - /kuis/tambah      → membuat kuis baru beserta soalnya
@@ -717,9 +718,6 @@ async function simpanDokumen() {
         <p v-if="infoMsg" role="status" class="rounded-md bg-amber-50 border border-amber-200 px-4 py-3 text-[15px] text-amber-800">
           {{ infoMsg }}
         </p>
-        <p v-if="errorMsg" role="alert" class="rounded-md bg-red-50 border border-wf-no-border px-4 py-3 text-[15px] text-wf-no-text">
-          {{ errorMsg }}
-        </p>
 
         <div class="flex flex-col lg:flex-row gap-6 items-start">
           <!-- Kolom kiri: isi soal -->
@@ -1088,10 +1086,6 @@ async function simpanDokumen() {
           </a>
         </div>
 
-        <p v-if="errorMsg" role="alert" class="rounded-md bg-red-50 border border-wf-no-border px-4 py-3 text-[15px] text-wf-no-text">
-          {{ errorMsg }}
-        </p>
-
         <div class="flex flex-wrap gap-4">
           <label class="flex flex-col gap-2 flex-1 min-w-[260px]">
             <span class="font-mono text-[15px] leading-5 tracking-[1px] text-wf-secondary">NAMA KUIS</span>
@@ -1247,5 +1241,7 @@ async function simpanDokumen() {
         </div>
       </section>
     </main>
+
+    <PopupPesan v-if="errorMsg" :pesan="errorMsg" @tutup="errorMsg = ''" />
   </div>
 </template>

@@ -6,6 +6,7 @@ import TombolKembali from '../components/TombolKembali.vue'
 import KotakRingkasan from '../components/KotakRingkasan.vue'
 import PillKategori from '../components/PillKategori.vue'
 import RekapBelumTersedia from '../components/RekapBelumTersedia.vue'
+import PopupPesan from '../components/PopupPesan.vue'
 import { SessionExpiredError } from '../services/auth'
 import { EndpointBelumAdaError } from '../services/kuis'
 import {
@@ -174,9 +175,6 @@ onMounted(async () => {
             {{ mengunduh ? 'MENYIAPKAN...' : 'UNDUH EXCEL' }}
           </button>
         </div>
-        <p v-if="errorUnduh" role="alert" class="rounded-md bg-red-50 border border-wf-no-border px-4 py-3 text-[15px] text-wf-no-text">
-          {{ errorUnduh }}
-        </p>
 
         <div class="grid gap-4 sm:grid-cols-3">
           <KotakRingkasan :angka="rekap.ringkasan?.jumlahPeserta ?? 0" label="Peserta" />
@@ -318,5 +316,7 @@ onMounted(async () => {
         </section>
       </template>
     </main>
+
+    <PopupPesan v-if="errorUnduh" :pesan="errorUnduh" @tutup="errorUnduh = ''" />
   </div>
 </template>

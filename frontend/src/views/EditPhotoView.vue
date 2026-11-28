@@ -6,6 +6,7 @@ import logoImage from '../assets/logo-esikap.png'
 import avatarImage from '../assets/icons/avatar.svg'
 import StudentHeader from '../components/StudentHeader.vue'
 import AdminHeader from '../components/AdminHeader.vue'
+import PopupPesan from '../components/PopupPesan.vue'
 import { ROLE } from '../services/roles'
 
 const router = useRouter()
@@ -101,12 +102,13 @@ async function handleLogout() {
           <p v-if="selectedFile" class="mt-3 text-sm text-wf-secondary">{{ selectedFile.name }}</p>
         </div>
 
-        <p v-if="errorMsg" role="alert" class="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-wf-no">{{ errorMsg }}</p>
         <p v-if="successMsg" role="status" class="mt-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-wf-ok">{{ successMsg }}</p>
         <button type="button" :disabled="saving" class="mt-7 w-full rounded-xl bg-wf-accent px-4 py-3 font-bold text-white transition hover:bg-wf-accent-hover disabled:cursor-not-allowed disabled:opacity-60" @click="simpanPerubahan">
           {{ saving ? 'MENYIMPAN...' : 'SIMPAN PERUBAHAN' }}
         </button>
       </section>
     </main>
+
+    <PopupPesan v-if="errorMsg" :pesan="errorMsg" @tutup="errorMsg = ''" />
   </div>
 </template>

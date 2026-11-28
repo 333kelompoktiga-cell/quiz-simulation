@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminHeader from '../components/AdminHeader.vue'
 import TombolKembali from '../components/TombolKembali.vue'
+import PopupPesan from '../components/PopupPesan.vue'
 import { setNotice, SessionExpiredError } from '../services/auth'
 import { ambilBab, buatBab, ubahBab } from '../services/bab'
 import pencilIcon from '../assets/icons/pencil.svg'
@@ -160,10 +161,6 @@ async function simpan() {
           ></textarea>
         </label>
 
-        <p v-if="errorMsg" role="alert" class="rounded-md bg-red-50 border border-wf-no-border px-4 py-3 text-[15px] text-wf-no-text">
-          {{ errorMsg }}
-        </p>
-
         <div class="flex justify-end gap-4">
           <RouterLink
             to="/bab"
@@ -181,5 +178,7 @@ async function simpan() {
         </div>
       </form>
     </main>
+
+    <PopupPesan v-if="errorMsg && !gagalMuat" :pesan="errorMsg" @tutup="errorMsg = ''" />
   </div>
 </template>
