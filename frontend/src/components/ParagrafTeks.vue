@@ -20,6 +20,6 @@ const paragraf = computed(() =>
 
 <template>
   <div class="flex flex-col gap-3">
-    <p v-for="(isi, index) in paragraf" :key="index" class="hyphens-auto wrap-break-word sm:text-justify">{{ isi }}</p>
+    <p v-for="(isi, index) in paragraf" :key="index" class="teks-rata">{{ isi }}</p>
   </div>
 </template>

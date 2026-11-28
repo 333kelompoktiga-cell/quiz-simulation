@@ -235,7 +235,7 @@ async function handleHapus(bab) {
                 {{ bab.namaBab }}
               </RouterLink>
             </h3>
-            <p v-if="bab.deskripsi" class="text-[15px] leading-6 text-wf-secondary">{{ bab.deskripsi }}</p>
+            <p v-if="bab.deskripsi" class="text-[15px] leading-6 text-wf-secondary teks-rata">{{ bab.deskripsi }}</p>
             <p class="font-mono text-[14px] leading-5 font-bold tracking-[1px] text-wf-secondary">
               {{ keteranganBab(bab) }}
             </p>

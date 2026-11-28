@@ -212,7 +212,7 @@ onMounted(async () => {
               class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 border-b border-wf-border-subtle last:border-b-0"
             >
               <span class="w-[56px] shrink-0 text-[17px] font-semibold">No. {{ s.nomor }}</span>
-              <span class="flex-1 min-w-[160px] text-[17px] leading-6">{{ s.pertanyaan }}</span>
+              <span class="flex-1 min-w-[160px] text-[17px] leading-6 teks-rata">{{ s.pertanyaan }}</span>
               <span class="text-[15px] text-wf-secondary">{{ Math.round(s.persenBenar) }}% benar · rata {{ formatDurasi(s.rataRataWaktu) }}</span>
             </div>
           </section>

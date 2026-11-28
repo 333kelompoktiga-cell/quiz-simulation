@@ -739,7 +739,7 @@ async function simpanDokumen() {
                 v-model="soal.pertanyaan"
                 rows="4"
                 placeholder="Tulis pertanyaan di sini."
-                class="w-full field-sizing-content min-h-32 resize-y bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 focus:outline-none focus:ring-2 focus:ring-wf-brand"
+                class="w-full field-sizing-content min-h-32 resize-y bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 teks-rata focus:outline-none focus:ring-2 focus:ring-wf-brand"
               ></textarea>
 
               <!-- Unggah Gambar Soal (Opsional) -->
@@ -924,7 +924,7 @@ async function simpanDokumen() {
                     rows="1"
                     :aria-label="`Opsi ${hurufOpsi(i)}`"
                     :placeholder="`Isi opsi ${hurufOpsi(i)}`"
-                    class="block w-full field-sizing-content min-h-12 resize-none bg-wf-card border border-wf-border rounded-md px-4 py-3 text-[17px] leading-6 focus:outline-none focus:ring-2 focus:ring-wf-brand"
+                    class="block w-full field-sizing-content min-h-12 resize-none bg-wf-card border border-wf-border rounded-md px-4 py-3 text-[17px] leading-6 teks-rata focus:outline-none focus:ring-2 focus:ring-wf-brand"
                   ></textarea>
                 </div>
                 <button
@@ -945,7 +945,7 @@ async function simpanDokumen() {
                 v-model="soal.pembahasan"
                 rows="4"
                 placeholder="Jelaskan mengapa jawaban tersebut benar."
-                class="w-full field-sizing-content min-h-32 resize-y bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 focus:outline-none focus:ring-2 focus:ring-wf-brand"
+                class="w-full field-sizing-content min-h-32 resize-y bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 teks-rata focus:outline-none focus:ring-2 focus:ring-wf-brand"
               ></textarea>
             </div>
 
@@ -954,7 +954,7 @@ async function simpanDokumen() {
                 type="button"
                 @click="tambahSoal"
                 :disabled="menyimpan || menyimpanSoal"
-                class="rounded-xl bg-wf-brand-soft border border-wf-brand-border hover:bg-wf-brand hover:text-white px-4 lg:px-5 py-3 text-[16px] lg:text-[19px] leading-[26px] font-semibold tracking-[0.2px] text-wf-brand transition disabled:opacity-60"
+                class="rounded-xl bg-wf-brand hover:brightness-90 px-4 lg:px-5 py-3 text-[16px] lg:text-[19px] leading-[26px] font-semibold tracking-[0.2px] text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wf-brand focus-visible:ring-offset-2 disabled:opacity-60"
               >
                 {{ menyimpanSoal ? 'MENYIMPAN SOAL...' : '+ TAMBAH SOAL' }}
               </button>
@@ -1040,7 +1040,7 @@ async function simpanDokumen() {
                 </span>
                 <span class="text-[19px] leading-[26px] font-semibold">{{ hurufOpsi(i) }}</span>
                 <span
-                  class="flex-1 min-w-0 break-words text-[15px] lg:text-[17px] leading-6"
+                  class="flex-1 min-w-0 teks-rata text-[15px] lg:text-[17px] leading-6"
                   :class="soal.kunci === i ? 'text-wf-text' : 'text-wf-muted'"
                 >
                   {{ intisari(teks) || '(kosong)' }}

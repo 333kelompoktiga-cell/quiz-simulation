@@ -157,7 +157,7 @@ async function simpan() {
             v-model="form.deskripsi"
             rows="4"
             placeholder="Bab ini membahas ..."
-            class="bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 placeholder:text-wf-muted focus:outline-none focus:ring-2 focus:ring-wf-brand"
+            class="bg-wf-card border border-wf-border rounded-md p-4 text-[17px] leading-6 teks-rata placeholder:text-wf-muted focus:outline-none focus:ring-2 focus:ring-wf-brand"
           ></textarea>
         </label>
 

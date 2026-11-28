@@ -148,7 +148,7 @@ onMounted(async () => {
               <p class="font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-wf-secondary">Soal {{ item.nomorSoal }}</p>
               <strong class="text-sm" :class="item.benar ? 'text-wf-ok' : 'text-wf-no-text'">{{ item.benar ? 'Tepat' : 'Belum tepat' }}</strong>
             </div>
-            <h2 class="mt-2 whitespace-pre-line hyphens-auto font-semibold leading-6 wrap-break-word sm:text-justify">{{ item.pertanyaan }}</h2>
+            <h2 class="mt-2 whitespace-pre-line font-semibold leading-6 teks-rata">{{ item.pertanyaan }}</h2>
             <div v-if="item.gambarUrl" class="mt-3 rounded-lg border border-wf-border bg-white p-2 inline-block">
               <img :src="item.gambarUrl" alt="Gambar Soal" class="max-h-48 max-w-full rounded object-contain" />
             </div>

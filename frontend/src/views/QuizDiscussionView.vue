@@ -112,7 +112,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <h2 class="mt-6 whitespace-pre-line hyphens-auto text-[18px] font-bold leading-6 wrap-break-word sm:text-justify">{{ soalAktif.pertanyaan }}</h2>
+        <h2 class="mt-6 whitespace-pre-line text-[18px] font-bold leading-6 teks-rata">{{ soalAktif.pertanyaan }}</h2>
         <div v-if="soalAktif.gambarUrl" class="mt-4 rounded-xl border border-wf-border bg-white p-3 self-start">
           <img :src="soalAktif.gambarUrl" alt="Gambar Soal" class="max-h-72 max-w-full rounded-lg object-contain" />
         </div>
