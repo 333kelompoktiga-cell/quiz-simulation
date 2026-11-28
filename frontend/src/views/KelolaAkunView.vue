@@ -1,7 +1,10 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminHeader from '../components/AdminHeader.vue'
+import PopupPesan from '../components/PopupPesan.vue'
+import NavigasiHalaman from '../components/NavigasiHalaman.vue'
+import { usePaginasi } from '../composables/paginasi'
 import { SessionExpiredError } from '../services/auth'
 import { ROLE } from '../services/roles'
 import { ambilDaftarAkun, buatAkun, hapusAkun, syaratPassword } from '../services/akun'
@@ -14,11 +17,11 @@ const ROLE_DIKELOLA = [ROLE.ADMIN, ROLE.MAHASISWA]
 const daftarAkun = ref([])
 const memuat = ref(true)
 const errorMsg = ref('')
+// Error dari aksi (hapus) tampil sebagai pop-up; errorMsg khusus gagal memuat.
+const errorAksi = ref('')
 const infoMsg = ref('')
 const cari = ref('')
 const filterRole = ref('semua')
-const AKUN_PER_HALAMAN = 10
-const halamanAktif = ref(1)
 
 const akunTersaring = computed(() => {
   const kata = cari.value.trim().toLowerCase()
@@ -29,28 +32,7 @@ const akunTersaring = computed(() => {
   )
 })
 
-const totalHalaman = computed(() => Math.max(1, Math.ceil(akunTersaring.value.length / AKUN_PER_HALAMAN)))
-
-const akunHalamanIni = computed(() => {
-  const mulai = (halamanAktif.value - 1) * AKUN_PER_HALAMAN
-  return akunTersaring.value.slice(mulai, mulai + AKUN_PER_HALAMAN)
-})
-
-const indeksAwalAkun = computed(() =>
-  akunTersaring.value.length === 0 ? 0 : (halamanAktif.value - 1) * AKUN_PER_HALAMAN + 1,
-)
-
-const indeksAkhirAkun = computed(() =>
-  Math.min(halamanAktif.value * AKUN_PER_HALAMAN, akunTersaring.value.length),
-)
-
-watch([cari, filterRole], () => {
-  halamanAktif.value = 1
-})
-
-watch(totalHalaman, (maks) => {
-  if (halamanAktif.value > maks) halamanAktif.value = maks
-})
+const { halaman: halamanAktif, isiHalaman: akunHalamanIni } = usePaginasi(akunTersaring, [cari, filterRole])
 
 function jumlahRole(role) {
   return daftarAkun.value.filter((a) => a.role === role).length
@@ -60,12 +42,12 @@ function urutkan(list) {
   return [...list].sort((a, b) => a.nama.localeCompare(b.nama, 'id'))
 }
 
-function tanganiError(err) {
+function tanganiError(err, pesan = errorMsg) {
   if (err instanceof SessionExpiredError) {
     router.push('/')
     return
   }
-  errorMsg.value = err.message
+  pesan.value = err.message
 }
 
 async function muat() {
@@ -134,13 +116,13 @@ async function simpanFormulir() {
 async function handleHapus(akun) {
   if (!window.confirm(`Hapus akun "${akun.nama}" (${akun.email})? Tindakan ini tidak bisa dibatalkan.`)) return
 
-  errorMsg.value = ''
+  errorAksi.value = ''
   infoMsg.value = ''
   try {
     infoMsg.value = await hapusAkun(akun.id)
     daftarAkun.value = daftarAkun.value.filter((a) => a.id !== akun.id)
   } catch (err) {
-    tanganiError(err)
+    tanganiError(err, errorAksi)
   }
 }
 </script>
@@ -248,34 +230,7 @@ async function handleHapus(akun) {
           </div>
         </article>
 
-        <!-- Navigasi halaman (tampil jika akun lebih dari 10) -->
-        <nav
-          v-if="akunTersaring.length > AKUN_PER_HALAMAN"
-          aria-label="Navigasi halaman akun"
-          class="mt-2 flex flex-wrap items-center justify-between gap-4 border-t border-wf-border-subtle pt-4"
-        >
-          <p class="font-mono text-[14px] text-wf-secondary">
-            Menampilkan {{ indeksAwalAkun }}–{{ indeksAkhirAkun }} dari {{ akunTersaring.length }} akun · Halaman {{ halamanAktif }} dari {{ totalHalaman }}
-          </p>
-          <div class="flex items-center gap-3">
-            <button
-              type="button"
-              :disabled="halamanAktif <= 1"
-              @click="halamanAktif--"
-              class="rounded-xl border border-wf-brand-border bg-wf-card px-4 py-2.5 text-[16px] font-semibold text-wf-brand hover:bg-wf-brand-soft disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Sebelumnya
-            </button>
-            <button
-              type="button"
-              :disabled="halamanAktif >= totalHalaman"
-              @click="halamanAktif++"
-              class="rounded-xl border border-wf-brand-border bg-wf-card px-4 py-2.5 text-[16px] font-semibold text-wf-brand hover:bg-wf-brand-soft disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Berikutnya
-            </button>
-          </div>
-        </nav>
+        <NavigasiHalaman v-model="halamanAktif" :total-data="akunTersaring.length" satuan="akun" />
       </section>
     </main>
 
@@ -377,5 +332,7 @@ async function handleHapus(akun) {
         </div>
       </form>
     </div>
+
+    <PopupPesan v-if="errorAksi" :pesan="errorAksi" @tutup="errorAksi = ''" />
   </div>
 </template>

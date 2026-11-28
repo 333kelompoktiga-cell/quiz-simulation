@@ -2,6 +2,9 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AdminHeader from '../components/AdminHeader.vue'
+import PopupPesan from '../components/PopupPesan.vue'
+import NavigasiHalaman from '../components/NavigasiHalaman.vue'
+import { usePaginasi } from '../composables/paginasi'
 import { SessionExpiredError, takeNotice, getUser } from '../services/auth'
 import { ambilDaftarBab, hapusBab } from '../services/bab'
 import { ambilDaftarKuis } from '../services/kuis'
@@ -21,6 +24,8 @@ const loading = ref(true)
 const search = ref('')
 const filterStatus = ref('semua')
 const errorMsg = ref('')
+// Error dari aksi (hapus) tampil sebagai pop-up; errorMsg khusus gagal memuat.
+const errorAksi = ref('')
 const infoMsg = ref('')
 
 function formatTanggal(iso) {
@@ -42,6 +47,8 @@ const daftarYangTampil = computed(() => {
       (filterStatus.value === 'semua' || bab.status === filterStatus.value),
   )
 })
+
+const { halaman, isiHalaman: babHalamanIni } = usePaginasi(daftarYangTampil, [search, filterStatus])
 
 function jumlahKuis(bab) {
   return jumlahKuisPerBab.value.get(bab.idBab) ?? 0
@@ -72,13 +79,13 @@ function keteranganBab(bab) {
   return bagian.join(' · ')
 }
 
-function tanganiError(err) {
+function tanganiError(err, pesan = errorMsg) {
   // kirimTerautentikasi sudah membersihkan sesi dan menitipkan pesan.
   if (err instanceof SessionExpiredError) {
     router.push('/')
     return
   }
-  errorMsg.value = err?.message || 'Terjadi kesalahan.'
+  pesan.value = err?.message || 'Terjadi kesalahan.'
 }
 
 // Halaman ini dipakai untuk menguji backend, jadi kegagalan ditampilkan apa
@@ -122,13 +129,13 @@ async function handleHapus(bab) {
   const peringatan = dipakai ? `\n\nBab ini masih dipakai ${dipakai} kuis, jadi server kemungkinan akan menolaknya.` : ''
   if (!window.confirm(`Hapus bab "${bab.namaBab}"?${peringatan}`)) return
 
-  errorMsg.value = ''
+  errorAksi.value = ''
   infoMsg.value = ''
   try {
     infoMsg.value = await hapusBab(bab.idBab)
     daftarBab.value = daftarBab.value.filter((b) => b.idBab !== bab.idBab)
   } catch (err) {
-    tanganiError(err)
+    tanganiError(err, errorAksi)
   }
 }
 </script>
@@ -214,7 +221,7 @@ async function handleHapus(bab) {
         </div>
 
         <article
-          v-for="bab in daftarYangTampil"
+          v-for="bab in babHalamanIni"
           :key="bab.idBab"
           class="group relative bg-wf-card border border-wf-border-subtle rounded-md px-6 py-5 flex flex-wrap items-center gap-x-6 gap-y-3 transition hover:border-wf-brand-border hover:shadow-sm"
         >
@@ -247,7 +254,11 @@ async function handleHapus(bab) {
             <button type="button" @click="handleHapus(bab)" class="tombol-aksi-bahaya">Hapus</button>
           </div>
         </article>
+
+        <NavigasiHalaman v-model="halaman" :total-data="daftarYangTampil.length" satuan="bab" />
       </section>
     </main>
+
+    <PopupPesan v-if="errorAksi" :pesan="errorAksi" @tutup="errorAksi = ''" />
   </div>
 </template>

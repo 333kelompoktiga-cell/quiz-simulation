@@ -4,6 +4,10 @@ import { useRouter } from 'vue-router'
 import HakAksesKuis from '../components/HakAksesKuis.vue'
 import AdminHeader from '../components/AdminHeader.vue'
 import TombolKembali from '../components/TombolKembali.vue'
+import TombolIkon from '../components/TombolIkon.vue'
+import PopupPesan from '../components/PopupPesan.vue'
+import NavigasiHalaman from '../components/NavigasiHalaman.vue'
+import { usePaginasi } from '../composables/paginasi'
 import { takeNotice, SessionExpiredError } from '../services/auth'
 import { ambilBab } from '../services/bab'
 import { ambilDaftarKuis, hapusKuis, ubahKuis } from '../services/kuis'
@@ -41,6 +45,8 @@ const kuisTersaring = computed(() => {
       (filterStatus.value === 'semua' || k.status === filterStatus.value),
   )
 })
+
+const { halaman, isiHalaman: kuisHalamanIni } = usePaginasi(kuisTersaring, [cari, filterStatus])
 
 function formatTanggal(iso) {
   if (!iso) return '-'
@@ -260,9 +266,6 @@ async function simpanPassword(manual = false) {
         <p v-if="infoMsg" role="status" class="rounded-md bg-green-50 border border-green-200 px-4 py-3 text-[15px] text-green-800">
           {{ infoMsg }}
         </p>
-        <p v-if="errorMsg" role="alert" class="rounded-md bg-red-50 border border-wf-no-border px-4 py-3 text-[15px] text-wf-no-text">
-          {{ errorMsg }}
-        </p>
 
         <div
           v-if="daftarKuis.length === 0"
@@ -283,7 +286,7 @@ async function simpanPassword(manual = false) {
           </div>
 
           <article
-            v-for="kuis in kuisTersaring"
+            v-for="kuis in kuisHalamanIni"
             :key="kuis.idKuis"
             class="bg-wf-card border border-wf-border-subtle rounded-md px-6 py-5 flex flex-wrap items-center gap-x-6 gap-y-3"
           >
@@ -295,7 +298,7 @@ async function simpanPassword(manual = false) {
               </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2">
               <span
                 v-if="kuis.status"
                 class="px-2 py-1 rounded-md border text-[17px] font-semibold tracking-[0.5px]"
@@ -303,22 +306,21 @@ async function simpanPassword(manual = false) {
               >
                 {{ kuis.status === 'terbit' ? 'Terbit' : 'Draf' }}
               </span>
-              <button v-if="kuis.bisaAturAkses" type="button" class="tombol-aksi" @click="kuisAkses = kuis">Hak Akses</button>
-              <template v-if="bolehKelola(kuis)">
-                <button
-                  type="button"
-                  @click="bukaPassword(kuis)"
-                  class="tombol-aksi"
-                >
-                  Password
-                </button>
-                <RouterLink :to="`/kuis/${kuis.idKuis}/soal`" class="tombol-aksi">Edit Soal</RouterLink>
-                <RouterLink :to="`/kuis/${kuis.idKuis}/edit`" class="tombol-aksi">Edit</RouterLink>
-                <button v-if="kuis.bisaAturAkses" type="button" @click="handleHapus(kuis)" class="tombol-aksi-bahaya">Hapus</button>
-              </template>
-              <RouterLink v-else :to="`/kuis/${kuis.idKuis}/soal`" class="tombol-aksi">Lihat</RouterLink>
+              <!-- Ikon dikelompokkan supaya di layar sempit turun bersama, tidak satu-satu. -->
+              <div class="flex items-center gap-2">
+                <TombolIkon v-if="kuis.bisaAturAkses" ikon="akses" label="Hak Akses" @click="kuisAkses = kuis" />
+                <template v-if="bolehKelola(kuis)">
+                  <TombolIkon ikon="password" label="Password" @click="bukaPassword(kuis)" />
+                  <TombolIkon ikon="soal" label="Edit Soal" :to="`/kuis/${kuis.idKuis}/soal`" />
+                  <TombolIkon ikon="edit" label="Edit Kuis" :to="`/kuis/${kuis.idKuis}/edit`" />
+                  <TombolIkon v-if="kuis.bisaAturAkses" ikon="hapus" label="Hapus" bahaya @click="handleHapus(kuis)" />
+                </template>
+                <TombolIkon v-else ikon="lihat" label="Lihat Soal" :to="`/kuis/${kuis.idKuis}/soal`" />
+              </div>
             </div>
           </article>
+
+          <NavigasiHalaman v-model="halaman" :total-data="kuisTersaring.length" satuan="kuis" />
         </section>
       </template>
     </main>
@@ -404,5 +406,7 @@ async function simpanPassword(manual = false) {
         </div>
       </div>
     </div>
+
+    <PopupPesan v-if="errorMsg && !gagalMuat" :pesan="errorMsg" @tutup="errorMsg = ''" />
   </div>
 </template>
