@@ -918,7 +918,7 @@ async function simpanDokumen() {
                 type="button"
                 @click="selanjutnya"
                 :disabled="menyimpan || menyimpanSoal"
-                class="shrink-0 whitespace-nowrap rounded-xl bg-wf-card border border-wf-brand-border px-3 sm:px-4 lg:px-5 py-2.5 sm:py-3 text-[14px] sm:text-[16px] lg:text-[19px] leading-[26px] font-semibold tracking-[0.2px] text-wf-brand disabled:opacity-60"
+                class="shrink-0 whitespace-nowrap rounded-xl bg-wf-brand hover:brightness-90 px-3 sm:px-4 lg:px-5 py-2.5 sm:py-3 text-[14px] sm:text-[16px] lg:text-[19px] leading-[26px] font-semibold tracking-[0.2px] text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wf-brand focus-visible:ring-offset-2 disabled:opacity-60"
               >
                 {{
                   indeksAktif === daftarSoal.length - 1
@@ -980,17 +980,8 @@ async function simpanDokumen() {
               <HitungKarakter :teks="soal.pembahasan" :batas="BATAS_KARAKTER.pembahasan" />
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
+            <div v-if="daftarSoal.length > 1" class="flex flex-wrap items-center gap-3">
               <button
-                type="button"
-                @click="tambahSoal"
-                :disabled="menyimpan || menyimpanSoal"
-                class="rounded-xl bg-wf-brand hover:brightness-90 px-4 lg:px-5 py-3 text-[16px] lg:text-[19px] leading-[26px] font-semibold tracking-[0.2px] text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wf-brand focus-visible:ring-offset-2 disabled:opacity-60"
-              >
-                {{ menyimpanSoal ? 'MENYIMPAN SOAL...' : '+ TAMBAH SOAL' }}
-              </button>
-              <button
-                v-if="daftarSoal.length > 1"
                 type="button"
                 @click="hapusSoalAktif"
                 :disabled="menyimpan || menyimpanSoal"
