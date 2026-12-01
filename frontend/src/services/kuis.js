@@ -124,17 +124,11 @@ function keApi(soal) {
 export async function uploadGambarSoal(file) {
   const form = new FormData()
   form.append('gambar', file)
-  const token = sessionStorage.getItem('access_token') || ''
-  const res = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/soal/upload-gambar`, {
+  const payload = await panggil('/soal/upload-gambar', {
     method: 'POST',
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
     body: form,
   })
-  const data = await res.json()
-  if (!res.ok) throw new Error(data.message || 'Gagal mengunggah gambar soal.')
-  return data.data // { path, url }
+  return payload.data // { path, url }
 }
 
 export async function ambilSoalKuis(idKuis) {

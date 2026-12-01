@@ -110,7 +110,7 @@ async function handleUploadGambar(event) {
       soal.value.gambarUrl = hasil.url
     }
   } catch (err) {
-    errorMsg.value = err.message || 'Gagal mengunggah gambar soal.'
+    tanganiError(err)
   } finally {
     mengunggahGambar.value = false
     event.target.value = ''
