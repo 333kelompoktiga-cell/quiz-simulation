@@ -20,7 +20,7 @@ defineProps({
     :to="to || undefined"
     :type="to ? undefined : 'button'"
     :aria-label="label"
-    class="group relative inline-flex size-11 shrink-0 items-center justify-center rounded-xl border bg-wf-card transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wf-brand"
+    class="group/tombol relative inline-flex size-11 shrink-0 items-center justify-center rounded-xl border bg-wf-card transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wf-brand"
     :class="bahaya ? 'border-wf-no-border text-wf-no hover:bg-red-50' : 'border-wf-brand-border text-wf-brand hover:bg-wf-brand-soft'"
   >
     <svg
@@ -71,7 +71,7 @@ defineProps({
     </svg>
     <span
       aria-hidden="true"
-      class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-wf-text px-2 py-1 text-[13px] font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"
+      class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-wf-text px-2 py-1 text-[13px] font-semibold text-white opacity-0 transition group-hover/tombol:opacity-100 group-focus-visible/tombol:opacity-100"
     >
       {{ label }}
     </span>

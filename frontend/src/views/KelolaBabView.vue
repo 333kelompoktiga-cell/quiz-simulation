@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import AdminHeader from '../components/AdminHeader.vue'
 import PopupPesan from '../components/PopupPesan.vue'
 import NavigasiHalaman from '../components/NavigasiHalaman.vue'
+import TombolIkon from '../components/TombolIkon.vue'
 import { usePaginasi } from '../composables/paginasi'
 import { SessionExpiredError, takeNotice, getUser } from '../services/auth'
 import { ambilDaftarBab, hapusBab } from '../services/bab'
@@ -242,7 +243,7 @@ async function handleHapus(bab) {
           </div>
 
           <!-- relative z-10: tombol tetap di atas tautan kartu -->
-          <div class="relative z-10 flex flex-wrap items-center gap-3">
+          <div class="relative z-10 flex flex-wrap items-center gap-2">
             <span
               v-if="bab.status"
               class="px-2 py-1 rounded-md border text-[17px] font-semibold tracking-[0.5px]"
@@ -250,8 +251,10 @@ async function handleHapus(bab) {
             >
               {{ bab.status === 'terbit' ? 'Terbit' : 'Draf' }}
             </span>
-            <RouterLink :to="`/bab/${bab.idBab}/edit`" class="tombol-aksi">Edit</RouterLink>
-            <button type="button" @click="handleHapus(bab)" class="tombol-aksi-bahaya">Hapus</button>
+            <div class="flex items-center gap-2">
+              <TombolIkon ikon="edit" label="Edit Bab" :to="`/bab/${bab.idBab}/edit`" />
+              <TombolIkon ikon="hapus" label="Hapus" bahaya @click="handleHapus(bab)" />
+            </div>
           </div>
         </article>
 

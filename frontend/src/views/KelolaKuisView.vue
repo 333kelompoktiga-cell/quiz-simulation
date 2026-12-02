@@ -65,7 +65,6 @@ function keteranganKuis(kuis) {
     bagian.push(`${kuis.jumlahSoalTampil} ditampilkan acak`)
   }
   if (kuis.durasi) bagian.push(`${kuis.durasi} menit`)
-  if (kuis.deskripsi) bagian.push(kuis.deskripsi)
   return bagian.join(' · ')
 }
 
@@ -292,6 +291,7 @@ async function simpanPassword(manual = false) {
           >
             <div class="flex-1 min-w-[240px] flex flex-col gap-2">
               <h3 class="text-[19px] leading-[26px] font-semibold teks-rata">{{ kuis.judul }}</h3>
+              <p v-if="kuis.deskripsi" class="text-[15px] leading-6 text-wf-secondary teks-rata">{{ kuis.deskripsi }}</p>
               <p class="font-mono text-[14px] lg:text-[15px] leading-5 tracking-[1px] text-wf-muted">
                 {{ keteranganKuis(kuis) }}
                 <span v-if="kuis.bisaDikelola"> &middot; {{ kuis.aksesKelola === 'semua' ? 'Dikelola semua dosen' : kuis.aksesKelola === 'tertentu' ? 'Dikelola dosen tertentu' : 'Pribadi' }}</span>
