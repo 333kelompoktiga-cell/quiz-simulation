@@ -614,7 +614,7 @@ export const uploadGambarSoal = async (req, res) => {
     }
 
     if (req.file.size > UKURAN_MAKS_GAMBAR) {
-      return res.status(400).json(errorResponse({ message: 'Ukuran file gambar maksimal 5 MB.' }));
+      return res.status(400).json(errorResponse({ message: 'Ukuran file gambar maksimal 1 MB.' }));
     }
 
     const jenis = deteksiJenisGambar(req.file.buffer);

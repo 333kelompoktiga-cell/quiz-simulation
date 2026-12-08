@@ -2,7 +2,7 @@
 import { supabaseAdmin } from '../config/db.js';
 
 export const BUCKET_GAMBAR_SOAL = 'gambar-soal';
-export const UKURAN_MAKS_GAMBAR = 5 * 1024 * 1024; // 5 MB
+export const UKURAN_MAKS_GAMBAR = 1 * 1024 * 1024; // 1 MB
 
 // Menghasilkan URL publik untuk gambar soal.
 // Kolom Soal.gambar menyimpan relative path (misal "soal-123.jpg")

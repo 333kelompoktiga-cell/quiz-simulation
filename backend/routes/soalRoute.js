@@ -19,7 +19,7 @@ const middlewareUploadGambar = (req, res, next) => {
     if (!err) return next();
     if (err instanceof multer.MulterError) {
       const message = err.code === 'LIMIT_FILE_SIZE'
-        ? 'Ukuran file gambar maksimal 5 MB.'
+        ? 'Ukuran file gambar maksimal 1 MB.'
         : err.code === 'LIMIT_UNEXPECTED_FILE'
           ? 'Kirim satu file pada field "gambar".'
           : err.message;

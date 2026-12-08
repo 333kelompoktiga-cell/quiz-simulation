@@ -94,9 +94,9 @@ async function handleUploadGambar(event) {
   const file = event.target.files?.[0]
   if (!file) return
 
-  const MAKS_UKURAN = 5 * 1024 * 1024 // 5 MB
+  const MAKS_UKURAN = 1 * 1024 * 1024 // 1 MB
   if (file.size > MAKS_UKURAN) {
-    errorMsg.value = 'Ukuran file gambar maksimal 5 MB.'
+    errorMsg.value = 'Ukuran file gambar maksimal 1 MB.'
     event.target.value = ''
     return
   }
